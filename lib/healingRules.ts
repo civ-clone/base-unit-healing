@@ -21,6 +21,7 @@ import {
 import Action from '@civ-clone/core-unit/Action';
 import City from '@civ-clone/core-city/City';
 import Criterion from '@civ-clone/core-rule/Criterion';
+import Description from '@civ-clone/core-rule/Description';
 import Effect from '@civ-clone/core-rule/Effect';
 import High from '@civ-clone/core-rule/Priorities/High';
 import Moved from '@civ-clone/core-unit/Rules/Moved';
@@ -212,6 +213,9 @@ export const decayAmount = (
   );
 };
 
+/** The description the `TurnStart` rule of `healingRules` carries, so a game's rules say that it heals units. */
+export const HEALS_UNITS = 'heals_units';
+
 /**
  * A ruleset's healing rules:
  *
@@ -219,6 +223,10 @@ export const decayAmount = (
  * - a `TurnStart` rule, `High` so it comes before a game's own rule that gives units their moves, that for each of the
  *   player's units takes the mark off and then heals a unit that had none (`healAmount`), or applies `decay` to one
  *   that had it (`decayAmount`).
+ *
+ * The `TurnStart` rule is described as `{ type: 'heals_units' }` (`HEALS_UNITS`), with no subject, so a reader that
+ *  asks whether the game heals its units (core-unit-promotion's `hasHealing`) finds it. Nothing reads it while the rule
+ *  runs.
  */
 export const healingRules = (
   {
@@ -253,6 +261,7 @@ export const healingRules = (
     new TurnStart(
       ...id('player/turn-start/heal-units'),
       new High(),
+      new Description({ type: HEALS_UNITS }),
       new Effect((player: Player): void =>
         unitRegistry.getByPlayer(player).forEach((unit: Unit): void => {
           if (unit.destroyed()) {

@@ -15,6 +15,8 @@ Deep-import the modules; there is no index.
   - a `TurnStart` rule (`High`, so it comes before the game's rule that resets units' moves, which then reads the
     healed hit points) that, for each of the player's units, takes the mark off, then heals a unit that had none and
     applies `decay` to one that had it.
+    It is described as `{ type: 'heals_units' }` (`HEALS_UNITS`), with no subject, so a game's rules say they heal
+    units (core-unit-promotion's `hasHealing` looks for it).
   - `healAmount(...)`, `decayAmount(...)` and `nearestOwnCity(...)`, the arithmetic.
 - `lib/MovedThisTurn`: the mark, a `UnitImprovement`.
 - `lib/damagedMovementRules`: `damagedMovementRules({ stepsPerMove, minimum, appliesTo?, id? })`, a unit `Yield` rule
