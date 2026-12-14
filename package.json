@@ -32,7 +32,7 @@
   "dependencies": {
     "@civ-clone/core-city": "^0.1.19",
     "@civ-clone/core-player": "^0.1.10",
-    "@civ-clone/core-rule": "^0.1.9",
+    "@civ-clone/core-rule": "^0.1.10",
     "@civ-clone/core-unit": "^0.1.32",
     "@civ-clone/core-unit-improvement": "^0.1.0",
     "@civ-clone/core-world": "^0.1.24",

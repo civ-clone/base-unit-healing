@@ -1,5 +1,9 @@
 import { HitPoints, Movement } from '@civ-clone/core-unit/Yields';
-import healingRules, { HealingOptions, healAmount } from '../lib/healingRules';
+import healingRules, {
+  HEALS_UNITS,
+  HealingOptions,
+  healAmount,
+} from '../lib/healingRules';
 import damagedMovementRules, {
   damagedMovement,
 } from '../lib/damagedMovementRules';
@@ -338,6 +342,15 @@ describe('healingRules', (): void => {
       'test:unit/moved/healing',
       'test:player/turn-start/heal-units',
     ]);
+  });
+
+  it('should say its turn-start rule heals units, with no subject, and nothing of the mark', (): void => {
+    const { options } = setUp(),
+      [moved, turnStart] = healingRules({}, options);
+
+    expect(moved.descriptions()).to.deep.equal([]);
+    expect(turnStart.descriptions()).to.deep.equal([{ type: HEALS_UNITS }]);
+    expect(HEALS_UNITS).to.equal('heals_units');
   });
 });
 
