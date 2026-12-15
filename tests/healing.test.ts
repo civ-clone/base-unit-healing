@@ -337,7 +337,7 @@ describe('healingRules', (): void => {
     ).to.equal(1);
   });
 
-  it("should add the steps a unit's promotions give (a medic's), before the city's multiplier, and none without", (): void => {
+  it("should add the steps a unit's promotions give (a medic's), after the city's multiplier", (): void => {
     const { city, ruleRegistry, startTurn, tiles, unit } = setUp(),
       resting = unit(tiles[5], 'land', 9),
       inCity = unit(tiles[0], 'land', 9);
@@ -353,9 +353,9 @@ describe('healingRules', (): void => {
 
     startTurn();
 
-    // Square 5 is 5 from the city: 1 step resting and 1 more. In the city: (1 + 1 near it + 1) × 2.
+    // Tile 5 is 5 from the city: 1 step resting and 1 more. In the city: (1 + 1 near it) × 2 + 1.
     expect(resting.damage()).to.equal(7);
-    expect(inCity.damage()).to.equal(3);
+    expect(inCity.damage()).to.equal(4);
   });
 
   it('should name its rules with the prefix', (): void => {

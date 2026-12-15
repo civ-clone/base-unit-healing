@@ -67,9 +67,10 @@ export declare const nearestOwnCity: (
 /**
  * How much damage `unit`, having rested, heals at the start of its player's turn (OpenCiv2, `civ_heal_units`):
  *
- * 1. `restSteps`, plus the `nearCity` bonus within its distance of the nearest own city on the same land mass, plus
- *    the steps its promotions add (core-unit-promotion's `PromotionHealing`, a medic's: none in a game without them);
+ * 1. `restSteps`, plus the `nearCity` bonus within its distance of the nearest own city on the same land mass;
  * 2. times `inCityMultiplier` in one of the player's own cities;
+ * 2a. plus the steps its promotions add (core-unit-promotion's `PromotionHealing`, a medic's: none in a game without
+ *    them);
  * 3. each step `trunc(maximum / stepsPerMaximum)` hit points;
  * 4. all of it if `fullHeal` says so;
  *
