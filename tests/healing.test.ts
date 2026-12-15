@@ -18,6 +18,7 @@ import LandMassRegistry from '@civ-clone/core-world/LandMassRegistry';
 import Moved from '@civ-clone/core-unit/Rules/Moved';
 import MovedThisTurn from '../lib/MovedThisTurn';
 import Player from '@civ-clone/core-player/Player';
+import PromotionHealing from '@civ-clone/core-unit-promotion/Rules/PromotionHealing';
 import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Tile from '@civ-clone/core-world/Tile';
@@ -133,6 +134,7 @@ const setUp = () => {
       {
         cityRegistry,
         landMassRegistry,
+        ruleRegistry,
         unitImprovementRegistry,
         unitRegistry,
       },
@@ -154,6 +156,7 @@ const setUp = () => {
     airbases,
     city,
     cityRegistry,
+    ruleRegistry,
     fortresses,
     landMassRegistry,
     move,
@@ -332,6 +335,27 @@ describe('healingRules', (): void => {
     expect(
       healAmount(cityRegistry, landMassRegistry, far, withoutDistance)
     ).to.equal(1);
+  });
+
+  it("should add the steps a unit's promotions give (a medic's), after the city's multiplier", (): void => {
+    const { city, ruleRegistry, startTurn, tiles, unit } = setUp(),
+      resting = unit(tiles[5], 'land', 9),
+      inCity = unit(tiles[0], 'land', 9);
+
+    city(tiles[0]);
+
+    ruleRegistry.register(
+      new PromotionHealing(
+        new Criterion((healing: Unit): boolean => healing !== null),
+        new Effect((): number => 1)
+      )
+    );
+
+    startTurn();
+
+    // Tile 5 is 5 from the city: 1 step resting and 1 more. In the city: (1 + 1 near it) × 2 + 1.
+    expect(resting.damage()).to.equal(7);
+    expect(inCity.damage()).to.equal(4);
   });
 
   it('should name its rules with the prefix', (): void => {

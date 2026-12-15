@@ -69,6 +69,8 @@ export declare const nearestOwnCity: (
  *
  * 1. `restSteps`, plus the `nearCity` bonus within its distance of the nearest own city on the same land mass;
  * 2. times `inCityMultiplier` in one of the player's own cities;
+ * 2a. plus the steps its promotions add (core-unit-promotion's `PromotionHealing`, a medic's: none in a game without
+ *    them);
  * 3. each step `trunc(maximum / stepsPerMaximum)` hit points;
  * 4. all of it if `fullHeal` says so;
  *
@@ -85,7 +87,8 @@ export declare const healAmount: (
     inCityMultiplier,
     fullHeal,
     distance,
-  }: HealingOptions
+  }: HealingOptions,
+  ruleRegistry?: RuleRegistry
 ) => number;
 /**
  * The damage `unit`, having moved, takes from `decay` (OpenCiv2, `civ_heal_units`): a step a turn, but never so much
@@ -113,6 +116,7 @@ export declare const healingRules: (
   {
     cityRegistry,
     landMassRegistry,
+    ruleRegistry,
     unitImprovementRegistry,
     unitRegistry,
   }: HealingDependencies,
