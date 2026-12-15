@@ -31,6 +31,7 @@ import Tile from '@civ-clone/core-world/Tile';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Unit from '@civ-clone/core-unit/Unit';
 import UnitImprovement from '@civ-clone/core-unit-improvement/UnitImprovement';
+import { promotionHealingSteps } from '@civ-clone/core-unit-promotion/effects';
 
 export interface HealingDependencies {
   cityRegistry?: CityRegistry;
@@ -138,7 +139,8 @@ export const nearestOwnCity = (
 /**
  * How much damage `unit`, having rested, heals at the start of its player's turn (OpenCiv2, `civ_heal_units`):
  *
- * 1. `restSteps`, plus the `nearCity` bonus within its distance of the nearest own city on the same land mass;
+ * 1. `restSteps`, plus the `nearCity` bonus within its distance of the nearest own city on the same land mass, plus
+ *    the steps its promotions add (core-unit-promotion's `PromotionHealing`, a medic's: none in a game without them);
  * 2. times `inCityMultiplier` in one of the player's own cities;
  * 3. each step `trunc(maximum / stepsPerMaximum)` hit points;
  * 4. all of it if `fullHeal` says so;
@@ -156,7 +158,8 @@ export const healAmount = (
     inCityMultiplier,
     fullHeal = () => false,
     distance = tileDistance,
-  }: HealingOptions
+  }: HealingOptions,
+  ruleRegistry: RuleRegistry = ruleRegistryInstance
 ): number => {
   const damage = unit.damage();
 
@@ -182,6 +185,8 @@ export const healAmount = (
   ) {
     steps += nearCity.steps(unit, nearest[0]);
   }
+
+  steps += promotionHealingSteps(unit, ruleRegistry);
 
   if (city !== null) {
     steps *= inCityMultiplier;
@@ -232,6 +237,7 @@ export const healingRules = (
   {
     cityRegistry = cityRegistryInstance,
     landMassRegistry = landMassRegistryInstance,
+    ruleRegistry = ruleRegistryInstance,
     unitImprovementRegistry = unitImprovementRegistryInstance,
     unitRegistry = unitRegistryInstance,
   }: HealingDependencies,
@@ -291,7 +297,8 @@ export const healingRules = (
             cityRegistry,
             landMassRegistry,
             unit,
-            options
+            options,
+            ruleRegistry
           );
 
           if (heal > 0) {
