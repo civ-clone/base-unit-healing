@@ -62,8 +62,10 @@ export interface Decay {
 export interface HealingOptions {
   /** The rules' ids are `<prefix>:unit/moved/healing` and `<prefix>:player/turn-start/heal-units`. Unnamed without. */
   prefix?: string;
-  /** A step heals the unit's maximum hit points over this, truncated. */
-  stepsPerMaximum: number;
+  /** A step heals the unit's maximum hit points over this, truncated. With neither this nor `hitPointsPerStep`, a step is nothing. */
+  stepsPerMaximum?: number;
+  /** A step heals this many hit points, whatever the unit's maximum. `stepsPerMaximum` isn't read with it. */
+  hitPointsPerStep?: number;
   /** The steps a unit heals for resting where it is, before any bonus. */
   restSteps: (unit: Unit) => number;
   /** A bonus for resting near (or in) the nearest of the player's own cities on the same land mass. */
@@ -83,6 +85,17 @@ export interface HealingOptions {
 /** `Tile.distanceFrom`, the world's own measure. */
 export const tileDistance = (from: Tile, to: Tile): number =>
   from.distanceFrom(to);
+
+/** How many hit points a step is, for a unit with `maximum`: none if the options say neither. */
+export const stepHitPoints = (
+  maximum: number,
+  {
+    hitPointsPerStep,
+    stepsPerMaximum,
+  }: Pick<HealingOptions, 'hitPointsPerStep' | 'stepsPerMaximum'>
+): number =>
+  hitPointsPerStep ??
+  (stepsPerMaximum === undefined ? 0 : Math.trunc(maximum / stepsPerMaximum));
 
 /** Whether `unit` has `Improvement`. */
 const hasImprovement = (
@@ -143,7 +156,7 @@ export const nearestOwnCity = (
  * 2. times `inCityMultiplier` in one of the player's own cities;
  * 2a. plus the steps its promotions add (core-unit-promotion's `PromotionHealing`, a medic's: none in a game without
  *    them);
- * 3. each step `trunc(maximum / stepsPerMaximum)` hit points;
+ * 3. each step `trunc(maximum / stepsPerMaximum)` hit points, or `hitPointsPerStep`;
  * 4. all of it if `fullHeal` says so;
  *
  * never more than the damage it has.
@@ -153,6 +166,7 @@ export const healAmount = (
   landMassRegistry: LandMassRegistry,
   unit: Unit,
   {
+    hitPointsPerStep,
     stepsPerMaximum,
     restSteps,
     nearCity,
@@ -196,7 +210,10 @@ export const healAmount = (
 
   return Math.min(
     damage,
-    Math.max(0, Math.trunc(maximum / stepsPerMaximum) * steps)
+    Math.max(
+      0,
+      stepHitPoints(maximum, { hitPointsPerStep, stepsPerMaximum }) * steps
+    )
   );
 };
 
@@ -206,7 +223,7 @@ export const healAmount = (
  */
 export const decayAmount = (
   unit: Unit,
-  { stepsPerMaximum, decay }: HealingOptions
+  { hitPointsPerStep, stepsPerMaximum, decay }: HealingOptions
 ): number => {
   if (decay === undefined || !decay.appliesTo(unit)) {
     return 0;
@@ -216,7 +233,11 @@ export const decayAmount = (
 
   return Math.max(
     0,
-    Math.min(Math.trunc(maximum / stepsPerMaximum) * decay.steps, remaining - 1)
+    Math.min(
+      stepHitPoints(maximum, { hitPointsPerStep, stepsPerMaximum }) *
+        decay.steps,
+      remaining - 1
+    )
   );
 };
 

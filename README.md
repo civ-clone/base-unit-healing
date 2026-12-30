@@ -28,6 +28,7 @@ Deep-import the modules; there is no index.
 | Option | What it is |
 |---|---|
 | `stepsPerMaximum` | A step heals the unit's maximum hit points over this, truncated |
+| `hitPointsPerStep` | A step is this many hit points whatever the unit's maximum, healed or decayed: `stepsPerMaximum` isn't read with it. One of the two is needed |
 | `restSteps(unit)` | Steps for resting, before any bonus (a fortress can give more) |
 | `nearCity` | `{ distance, appliesTo?, steps(unit, city) }`: steps added within `distance` of the nearest of the player's own cities on the unit's land mass |
 | `inCityMultiplier` | The steps are multiplied by this in one of the player's own cities |
@@ -37,7 +38,7 @@ Deep-import the modules; there is no index.
 | `prefix` | Rule ids `<prefix>:unit/moved/healing` and `<prefix>:player/turn-start/heal-units` |
 
 The order follows OpenCiv2 (github.com/richardpenman/civ2, read at 49f26ec), `civ_heal_units`: rest steps plus the
-near-city bonus, times the in-city multiplier, each step `maximum / stepsPerMaximum`; a full heal overrides it; never
+near-city bonus, times the in-city multiplier, each step `maximum / stepsPerMaximum` (or `hitPointsPerStep`); a full heal overrides it; never
 more than the damage. Which facilities heal fully, and which units decay, are the game's: it passes them in.
 
 ### Slower movement

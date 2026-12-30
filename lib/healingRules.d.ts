@@ -35,8 +35,10 @@ export interface Decay {
 export interface HealingOptions {
   /** The rules' ids are `<prefix>:unit/moved/healing` and `<prefix>:player/turn-start/heal-units`. Unnamed without. */
   prefix?: string;
-  /** A step heals the unit's maximum hit points over this, truncated. */
-  stepsPerMaximum: number;
+  /** A step heals the unit's maximum hit points over this, truncated. With neither this nor `hitPointsPerStep`, a step is nothing. */
+  stepsPerMaximum?: number;
+  /** A step heals this many hit points, whatever the unit's maximum. `stepsPerMaximum` isn't read with it. */
+  hitPointsPerStep?: number;
   /** The steps a unit heals for resting where it is, before any bonus. */
   restSteps: (unit: Unit) => number;
   /** A bonus for resting near (or in) the nearest of the player's own cities on the same land mass. */
@@ -54,6 +56,14 @@ export interface HealingOptions {
 }
 /** `Tile.distanceFrom`, the world's own measure. */
 export declare const tileDistance: (from: Tile, to: Tile) => number;
+/** How many hit points a step is, for a unit with `maximum`: none if the options say neither. */
+export declare const stepHitPoints: (
+  maximum: number,
+  {
+    hitPointsPerStep,
+    stepsPerMaximum,
+  }: Pick<HealingOptions, 'hitPointsPerStep' | 'stepsPerMaximum'>
+) => number;
 /**
  * The player's own city nearest `unit` on its land mass, and how far it is: the city it is in at distance 0, and none
  *  for a unit on a square with no land mass (at sea) unless it is in a city. The first of equally near cities.
@@ -71,7 +81,7 @@ export declare const nearestOwnCity: (
  * 2. times `inCityMultiplier` in one of the player's own cities;
  * 2a. plus the steps its promotions add (core-unit-promotion's `PromotionHealing`, a medic's: none in a game without
  *    them);
- * 3. each step `trunc(maximum / stepsPerMaximum)` hit points;
+ * 3. each step `trunc(maximum / stepsPerMaximum)` hit points, or `hitPointsPerStep`;
  * 4. all of it if `fullHeal` says so;
  *
  * never more than the damage it has.
@@ -81,6 +91,7 @@ export declare const healAmount: (
   landMassRegistry: LandMassRegistry,
   unit: Unit,
   {
+    hitPointsPerStep,
     stepsPerMaximum,
     restSteps,
     nearCity,
@@ -96,7 +107,7 @@ export declare const healAmount: (
  */
 export declare const decayAmount: (
   unit: Unit,
-  { stepsPerMaximum, decay }: HealingOptions
+  { hitPointsPerStep, stepsPerMaximum, decay }: HealingOptions
 ) => number;
 /** The description the `TurnStart` rule of `healingRules` carries, so a game's rules say that it heals units. */
 export declare const HEALS_UNITS = 'heals_units';

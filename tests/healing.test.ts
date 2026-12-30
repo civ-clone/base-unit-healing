@@ -2,6 +2,7 @@ import { HitPoints, Movement } from '@civ-clone/core-unit/Yields';
 import healingRules, {
   HEALS_UNITS,
   HealingOptions,
+  decayAmount,
   healAmount,
 } from '../lib/healingRules';
 import damagedMovementRules, {
@@ -181,6 +182,44 @@ describe('healingRules', (): void => {
 
     expect(resting.damage()).to.equal(4);
     expect(larger.damage()).to.equal(3);
+  });
+
+  it('should heal `hitPointsPerStep` a step whatever the maximum, in place of `stepsPerMaximum`', (): void => {
+    const {
+        cityRegistry,
+        city,
+        landMassRegistry,
+        options,
+        ruleRegistry,
+        tiles,
+        unit,
+      } = setUp(),
+      // `stepsPerMaximum` stays, to show that it isn't read.
+      fixed = { ...options, hitPointsPerStep: 1, nearCity: undefined },
+      heals = (healing: Unit): number =>
+        healAmount(
+          cityRegistry,
+          landMassRegistry,
+          healing,
+          fixed,
+          ruleRegistry
+        );
+
+    city(tiles[0]);
+
+    expect(heals(unit(tiles[5], 'land', 2, 3))).to.equal(1);
+    expect(heals(unit(tiles[5], 'land', 5, 40))).to.equal(1);
+    expect(heals(unit(tiles[0], 'land', 3, 4))).to.equal(2);
+    expect(heals(unit(tiles[0], 'land', 1, 4))).to.equal(1);
+  });
+
+  it('should decay `hitPointsPerStep` a step too, with no `stepsPerMaximum`, and nothing with neither', (): void => {
+    const { options, tiles, unit } = setUp(),
+      { stepsPerMaximum, ...without } = options,
+      moved = unit(tiles[5], 'hover', 0, 3);
+
+    expect(decayAmount(moved, { ...without, hitPointsPerStep: 1 })).to.equal(1);
+    expect(decayAmount(moved, without)).to.equal(0);
   });
 
   it('should heal 2 steps on a fortress', (): void => {
