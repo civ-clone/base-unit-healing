@@ -183,6 +183,35 @@ describe('healingRules', (): void => {
     expect(larger.damage()).to.equal(3);
   });
 
+  it('should heal `hitPointsPerStep` a step whatever the maximum, in place of `stepsPerMaximum`', (): void => {
+    const {
+        cityRegistry,
+        city,
+        landMassRegistry,
+        options,
+        ruleRegistry,
+        tiles,
+        unit,
+      } = setUp(),
+      // `stepsPerMaximum` stays, to show that it isn't read.
+      fixed = { ...options, hitPointsPerStep: 1, nearCity: undefined },
+      heals = (healing: Unit): number =>
+        healAmount(
+          cityRegistry,
+          landMassRegistry,
+          healing,
+          fixed,
+          ruleRegistry
+        );
+
+    city(tiles[0]);
+
+    expect(heals(unit(tiles[5], 'land', 2, 3))).to.equal(1);
+    expect(heals(unit(tiles[5], 'land', 5, 40))).to.equal(1);
+    expect(heals(unit(tiles[0], 'land', 3, 4))).to.equal(2);
+    expect(heals(unit(tiles[0], 'land', 1, 4))).to.equal(1);
+  });
+
   it('should heal 2 steps on a fortress', (): void => {
     const { fortresses, startTurn, tiles, unit } = setUp(),
       resting = unit(tiles[5], 'land', 5);
