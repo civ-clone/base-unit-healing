@@ -28,7 +28,7 @@ Deep-import the modules; there is no index.
 | Option | What it is |
 |---|---|
 | `stepsPerMaximum` | A step heals the unit's maximum hit points over this, truncated |
-| `hitPointsPerStep` | A step heals this many hit points instead, whatever the unit's maximum |
+| `hitPointsPerStep` | A step is this many hit points whatever the unit's maximum, healed or decayed: `stepsPerMaximum` isn't read with it. One of the two is needed |
 | `restSteps(unit)` | Steps for resting, before any bonus (a fortress can give more) |
 | `nearCity` | `{ distance, appliesTo?, steps(unit, city) }`: steps added within `distance` of the nearest of the player's own cities on the unit's land mass |
 | `inCityMultiplier` | The steps are multiplied by this in one of the player's own cities |

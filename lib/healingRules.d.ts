@@ -35,7 +35,7 @@ export interface Decay {
 export interface HealingOptions {
   /** The rules' ids are `<prefix>:unit/moved/healing` and `<prefix>:player/turn-start/heal-units`. Unnamed without. */
   prefix?: string;
-  /** A step heals the unit's maximum hit points over this, truncated. One of this and `hitPointsPerStep` is needed. */
+  /** A step heals the unit's maximum hit points over this, truncated. With neither this nor `hitPointsPerStep`, a step is nothing. */
   stepsPerMaximum?: number;
   /** A step heals this many hit points, whatever the unit's maximum. `stepsPerMaximum` isn't read with it. */
   hitPointsPerStep?: number;
